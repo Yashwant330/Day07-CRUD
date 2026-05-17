@@ -69,7 +69,7 @@ let updateListController=async(req,res)=>{
             })
        
 
-            let{name , description}=request.body
+            let{name , description}=req.body
 
             if(!name || !description)
                 return res.status(400).json({
@@ -80,7 +80,7 @@ let updateListController=async(req,res)=>{
           let updatePost = await ListModel.findByIdAndUpdate(
             listId,
             {
-                taskName:name,
+                name:name,
                 description,
             },
             {

@@ -7,20 +7,18 @@ const App = () => {
   const listRef = useRef({})
   const [list, setList] = useState([])
 
-  // Fetch all lists
+  // GET ALL LISTS
   const getAllList = async () => {
     try {
-      let res = await axios.get(
+
+      const res = await axios.get(
         'http://localhost:3000/api/lists'
       )
 
-      console.log(res.data)
-
-      // backend returns { message:'...', List:[...] }
       setList(res.data.List)
 
     } catch (error) {
-      console.log("error in get list", error)
+      console.log("Error fetching list:", error)
     }
   }
 
@@ -28,53 +26,82 @@ const App = () => {
     getAllList()
   }, [])
 
-  // Form submit
+
+  // CREATE
   const handleFormSubmit = async (e) => {
     e.preventDefault()
 
-    let obj = {
+    const obj = {
       name: listRef.current.name.value,
       description: listRef.current.description.value
     }
 
     try {
 
-      let res = await axios.post(
+      const res = await axios.post(
         'http://localhost:3000/api/lists/create',
         obj
       )
 
       console.log(res.data)
 
-      // refresh list after create
-      getAllList()
+      await getAllList()
 
-      // clear form
       e.target.reset()
 
-    } catch(error){
-      console.log(error)
+      alert("List Created")
+
+    } catch (error) {
+      console.log("Error creating:", error)
     }
   }
 
 
-  const handleFormDelete = async (id) => {
-  try {
+  // UPDATE
+  const handleFormUpdate = async (id) => {
+    try {
 
-    let res = await axios.delete(
-      `http://localhost:3000/api/lists/delete/${id}`
-    )
+      const updatedData = {
+        name: "Updated Task",
+        description: "Updated Description"
+      }
 
-    console.log(res.data)
+      const res = await axios.put(
+        `http://localhost:3000/api/lists/update/${id}`,
+        updatedData
+      )
 
-    alert("List Deleted")
+      console.log(res.data)
 
-    getAllList()
+      alert("List Updated")
 
-  } catch (error) {
-    console.log("error in deleting API", error)
+      await getAllList()
+
+    } catch (error) {
+      console.log("Error updating:", error)
+    }
   }
-}
+
+
+  // DELETE
+  const handleFormDelete = async (id) => {
+    try {
+
+      const res = await axios.delete(
+        `http://localhost:3000/api/lists/delete/${id}`
+      )
+
+      console.log(res.data)
+
+      alert("List Deleted")
+
+      await getAllList()
+
+    } catch (error) {
+      console.log("Error deleting:", error)
+    }
+  }
+
 
   return (
     <div className='h-screen flex flex-col gap-5 items-center p-6'>
@@ -89,30 +116,35 @@ const App = () => {
       >
 
         <input
-          ref={(e)=> (listRef.current.name = e)}
+          ref={(e) => (listRef.current.name = e)}
           className='p-3 border-2 border-black rounded'
           type='text'
           placeholder='Name'
         />
 
         <textarea
-          ref={(e)=> (listRef.current.description = e)}
+          ref={(e) => (listRef.current.description = e)}
           className='p-3 border-2 border-black rounded'
           placeholder='Enter Description'
         />
 
-        <button className='p-4 bg-blue-400 text-white rounded'>
+        <button
+          type="submit"
+          className='p-4 bg-blue-400 text-white rounded'
+        >
           Create
         </button>
 
       </form>
 
+
       <div className='flex flex-col gap-3 w-[40%]'>
 
-        {list?.map((elem)=>(
+        {list?.map((elem) => (
           <List
             key={elem._id}
             list={elem}
+            handleFormUpdate={handleFormUpdate}
             handleFormDelete={handleFormDelete}
           />
         ))}
